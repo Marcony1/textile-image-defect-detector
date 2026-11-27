@@ -1,0 +1,9 @@
+{
+  "weights": [
+    "models/tile_cls_efficientnet_b0.pt",
+    "models/tile_cls_resnet50_basic_s7.pt",
+    "models/tile_cls_resnet50_basic_s11.pt",
+    "models/tile_cls_resnet50_basic_s23.pt"
+  ],
+  "tta": false
+}

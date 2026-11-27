@@ -3,26 +3,167 @@
   "produccion": "ens_hn_s7",
   "rondas": {
     "1": "Ronda 1 (noviembre 2026): aumentación, arquitectura y ensambles",
-    "2": "Ronda 2 (26 nov 2026): ideas de proyectos similares (ZJU-Leaper, transferencia con ResNet50)"
+    "2": "Ronda 2 (26 nov 2026): ideas de proyectos similares (ZJU-Leaper, transferencia con ResNet50)",
+    "3": "Ronda 3 (27 nov 2026): varias semillas por receta y ensambles grandes"
   },
   "experimentos": {
-    "b0_hn":          {"ronda": 1, "nombre": "B0 base (v1 + negativos difíciles)", "tipo": "modelo"},
-    "b0_hn_tta":      {"ronda": 1, "nombre": "B0 base + TTA (volteos H/V)", "tipo": "modelo"},
-    "b0_basic_s7":    {"ronda": 1, "nombre": "2.º B0, semilla 7 (receta básica)", "tipo": "modelo", "curva": "tile_cls_efficientnet_b0_basic_s7"},
-    "b0_strong":      {"ronda": 1, "nombre": "B0 con aumentación fuerte", "tipo": "modelo"},
-    "b0_strong_cp":   {"ronda": 1, "nombre": "B0 aumentación fuerte + copiar-pegar defectos", "tipo": "modelo"},
-    "cnxt_basic":     {"ronda": 1, "nombre": "ConvNeXt-Tiny", "tipo": "modelo", "curva": "tile_cls_convnext_tiny_basic"},
-    "ens_hn_s7":      {"ronda": 1, "nombre": "B0 base + 2.º B0 (semilla 7)", "tipo": "ensamble"},
-    "ens_hn_strong":  {"ronda": 1, "nombre": "B0 base + B0 aumentación fuerte", "tipo": "ensamble"},
-    "ens_hn_cp":      {"ronda": 1, "nombre": "B0 base + B0 copiar-pegar", "tipo": "ensamble"},
-    "ens_hn_cnxt":    {"ronda": 1, "nombre": "B0 base + ConvNeXt-T", "tipo": "ensamble"},
-    "ens_hn_s7_cnxt": {"ronda": 1, "nombre": "B0 base + 2.º B0 + ConvNeXt-T", "tipo": "ensamble"},
-    "ens_all3":       {"ronda": 1, "nombre": "B0 base + aumentación fuerte + copiar-pegar", "tipo": "ensamble"},
-    "seg_b0_s7":      {"ronda": 2, "nombre": "Segmentador B0 supervisado por cajas", "tipo": "modelo", "curva": "tile_seg_efficientnet_b0_basic_s7"},
-    "r50_s7":         {"ronda": 2, "nombre": "ResNet50 (receta básica, semilla 7)", "tipo": "modelo", "curva": "tile_cls_resnet50_basic_s7"},
-    "ens_hn_r50":     {"ronda": 2, "nombre": "B0 base + ResNet50", "tipo": "ensamble"},
-    "ens_hn_seg":     {"ronda": 2, "nombre": "B0 base + segmentador", "tipo": "ensamble"},
-    "ens_hn_s7_seg":  {"ronda": 2, "nombre": "Producción + segmentador", "tipo": "ensamble"},
-    "ens_hn_seg_r50": {"ronda": 2, "nombre": "B0 base + segmentador + ResNet50", "tipo": "ensamble"}
+    "b0_hn": {
+      "ronda": 1,
+      "nombre": "B0 base (v1 + negativos difíciles)",
+      "tipo": "modelo"
+    },
+    "b0_hn_tta": {
+      "ronda": 1,
+      "nombre": "B0 base + TTA (volteos H/V)",
+      "tipo": "modelo"
+    },
+    "b0_basic_s7": {
+      "ronda": 1,
+      "nombre": "2.º B0, semilla 7 (receta básica)",
+      "tipo": "modelo",
+      "curva": "tile_cls_efficientnet_b0_basic_s7"
+    },
+    "b0_strong": {
+      "ronda": 1,
+      "nombre": "B0 con aumentación fuerte",
+      "tipo": "modelo"
+    },
+    "b0_strong_cp": {
+      "ronda": 1,
+      "nombre": "B0 aumentación fuerte + copiar-pegar defectos",
+      "tipo": "modelo"
+    },
+    "cnxt_basic": {
+      "ronda": 1,
+      "nombre": "ConvNeXt-Tiny",
+      "tipo": "modelo",
+      "curva": "tile_cls_convnext_tiny_basic"
+    },
+    "ens_hn_s7": {
+      "ronda": 1,
+      "nombre": "B0 base + 2.º B0 (semilla 7)",
+      "tipo": "ensamble"
+    },
+    "ens_hn_strong": {
+      "ronda": 1,
+      "nombre": "B0 base + B0 aumentación fuerte",
+      "tipo": "ensamble"
+    },
+    "ens_hn_cp": {
+      "ronda": 1,
+      "nombre": "B0 base + B0 copiar-pegar",
+      "tipo": "ensamble"
+    },
+    "ens_hn_cnxt": {
+      "ronda": 1,
+      "nombre": "B0 base + ConvNeXt-T",
+      "tipo": "ensamble"
+    },
+    "ens_hn_s7_cnxt": {
+      "ronda": 1,
+      "nombre": "B0 base + 2.º B0 + ConvNeXt-T",
+      "tipo": "ensamble"
+    },
+    "ens_all3": {
+      "ronda": 1,
+      "nombre": "B0 base + aumentación fuerte + copiar-pegar",
+      "tipo": "ensamble"
+    },
+    "seg_b0_s7": {
+      "ronda": 2,
+      "nombre": "Segmentador B0 supervisado por cajas",
+      "tipo": "modelo",
+      "curva": "tile_seg_efficientnet_b0_basic_s7"
+    },
+    "r50_s7": {
+      "ronda": 2,
+      "nombre": "ResNet50 (receta básica, semilla 7)",
+      "tipo": "modelo",
+      "curva": "tile_cls_resnet50_basic_s7"
+    },
+    "ens_hn_r50": {
+      "ronda": 2,
+      "nombre": "B0 base + ResNet50",
+      "tipo": "ensamble"
+    },
+    "ens_hn_seg": {
+      "ronda": 2,
+      "nombre": "B0 base + segmentador",
+      "tipo": "ensamble"
+    },
+    "ens_hn_s7_seg": {
+      "ronda": 2,
+      "nombre": "Producción + segmentador",
+      "tipo": "ensamble"
+    },
+    "ens_hn_seg_r50": {
+      "ronda": 2,
+      "nombre": "B0 base + segmentador + ResNet50",
+      "tipo": "ensamble"
+    },
+    "b0_basic_s11": {
+      "ronda": 3,
+      "nombre": "2.º B0, semilla 11 (receta básica)",
+      "tipo": "modelo",
+      "curva": "tile_cls_efficientnet_b0_basic_s11"
+    },
+    "b0_basic_s23": {
+      "ronda": 3,
+      "nombre": "2.º B0, semilla 23 (receta básica)",
+      "tipo": "modelo",
+      "curva": "tile_cls_efficientnet_b0_basic_s23"
+    },
+    "r50_s11": {
+      "ronda": 3,
+      "nombre": "ResNet50, semilla 11",
+      "tipo": "modelo",
+      "curva": "tile_cls_resnet50_basic_s11"
+    },
+    "r50_s23": {
+      "ronda": 3,
+      "nombre": "ResNet50, semilla 23",
+      "tipo": "modelo",
+      "curva": "tile_cls_resnet50_basic_s23"
+    },
+    "ens_hn_s11": {
+      "ronda": 3,
+      "nombre": "B0 base + B0 semilla 11",
+      "tipo": "ensamble"
+    },
+    "ens_hn_s7_s11_s23": {
+      "ronda": 3,
+      "nombre": "Producción + B0 semillas 11 y 23 (4 B0)",
+      "tipo": "ensamble"
+    },
+    "ens_hn_r50_s11": {
+      "ronda": 3,
+      "nombre": "B0 base + ResNet50 semilla 11",
+      "tipo": "ensamble"
+    },
+    "ens_hn_r50x2": {
+      "ronda": 3,
+      "nombre": "B0 base + 2 ResNet50",
+      "tipo": "ensamble"
+    },
+    "ens_hn_r50x3": {
+      "ronda": 3,
+      "nombre": "B0 base + 3 ResNet50",
+      "tipo": "ensamble"
+    },
+    "ens_hn_s7_r50x2": {
+      "ronda": 3,
+      "nombre": "Producción + 2 ResNet50",
+      "tipo": "ensamble"
+    },
+    "ens_hn_s7_r50x3": {
+      "ronda": 3,
+      "nombre": "Producción + 3 ResNet50",
+      "tipo": "ensamble"
+    },
+    "ens_todos_b0x4_r50x3": {
+      "ronda": 3,
+      "nombre": "Los 7: 4 B0 + 3 ResNet50",
+      "tipo": "ensamble"
+    }
   }
 }

@@ -152,7 +152,7 @@ def fig_delta(t: pd.DataFrame, path: Path):
     for ax, k, titulo in zip(axes, ("all", "prod"), ("Todas las cámaras", "Cámara de producción (2025-06)")):
         estilo(ax)
         y = np.arange(len(a))
-        col = [SERIES[0] if r == 1 else SERIES[1] for r in a.ronda]
+        col = [SERIES[(int(r) - 1) % len(SERIES)] for r in a.ronda]
         ax.hlines(y, a[f"d_{k}_lo"], a[f"d_{k}_hi"], color=col, lw=2)
         ax.scatter(a[f"d_{k}"], y, s=36, color=col, edgecolor="white", linewidth=1.5, zorder=3)
         ax.axvline(0, color=INK, lw=1)
@@ -160,8 +160,9 @@ def fig_delta(t: pd.DataFrame, path: Path):
         ax.set_xlabel("ΔAUC contra producción (IC 95 %)", fontsize=8.5, color=INK2)
     axes[0].set_yticks(np.arange(len(a)), a.nombre, fontsize=8)
     from matplotlib.lines import Line2D
-    fig.legend([Line2D([], [], color=SERIES[0], marker="o", lw=2), Line2D([], [], color=SERIES[1], marker="o", lw=2)],
-               ["Ronda 1", "Ronda 2"], loc="upper right", frameon=False, fontsize=8.5, ncol=2)
+    rondas = sorted({int(r) for r in a.ronda})
+    fig.legend([Line2D([], [], color=SERIES[(r - 1) % len(SERIES)], marker="o", lw=2) for r in rondas],
+               [f"Ronda {r}" for r in rondas], loc="upper right", frameon=False, fontsize=8.5, ncol=len(rondas))
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(path, dpi=170)
     plt.close(fig)
@@ -171,22 +172,29 @@ def fig_curvas(meta: dict, path: Path) -> str:
     runs = [(info["nombre"], ROOT / "runs" / info["curva"] / "history.json")
             for info in meta["experimentos"].values() if info.get("curva")]
     runs = [(n, p) for n, p in runs if p.exists()]
-    fig, ax = plt.subplots(figsize=(8.6, 3.4))
+    fig, ax = plt.subplots(figsize=(8.6, 4.0))
     estilo(ax)
     ax.grid(axis="y", color=LINE, lw=0.6)
     filas = []
+    # color = arquitectura (fijo), trazo = semilla: nunca se ciclan colores
+    familias, trazos = [], {}
     for i, (n, p) in enumerate(runs):
         h = json.loads(p.read_text())
         ep, ap = [r["epoch"] for r in h], [r["val_ap"] for r in h]
-        c = SERIES[i % len(SERIES)]
-        ax.plot(ep, ap, color=c, lw=2, label=n)
+        fam = p.parent.name.rsplit("_basic", 1)[0]
+        if fam not in familias:
+            familias.append(fam)
+        c = SERIES[familias.index(fam) % len(SERIES)]
+        k = trazos.setdefault(fam, 0)
+        trazos[fam] += 1
+        ax.plot(ep, ap, color=c, lw=2, ls=["-", "--", ":"][k % 3], label=n)
         b = int(np.argmax(ap))
         ax.scatter([ep[b]], [ap[b]], s=40, color=c, edgecolor="white", linewidth=1.5, zorder=3)
         filas.append(f"<tr><td>{html.escape(n)}</td><td class=\"n\">{ap[b]:.3f}</td><td class=\"n\">{ep[b]}</td>"
                      f"<td class=\"n\">{len(ep)}</td></tr>")
     ax.set_xlabel("Época", fontsize=8.5, color=INK2)
     ax.set_ylabel("AP por recorte (validación)", fontsize=8.5, color=INK2)
-    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    ax.legend(frameon=False, fontsize=7.5, loc="lower right", ncol=2)
     fig.tight_layout()
     fig.savefig(path, dpi=170)
     plt.close(fig)

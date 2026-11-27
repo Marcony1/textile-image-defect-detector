@@ -34,6 +34,7 @@ figcaption { font-size: 9pt; color: var(--ink2); margin-top: 4px; }
 .kpi.g .v { color: var(--good); } .kpi.b .v { color: var(--bad); } .kpi.u .v { color: var(--blue); }
 .box { border-left: 3px solid var(--blue); background: var(--soft); padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
 .box b:first-child { display: block; margin-bottom: 2px; }
+.box.warn { border-left-color: #eda100; background: #fdf6e7; }
 code { font: 9pt Consolas, "Cascadia Mono", monospace; background: var(--soft); padding: 1px 4px; border-radius: 3px; }
 pre { font: 8.5pt/1.45 Consolas, "Cascadia Mono", monospace; background: var(--soft); padding: 8px 10px; border-radius: 4px; overflow-x: auto; break-inside: avoid; white-space: pre-wrap; }
 footer { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 8.5pt; }
@@ -93,23 +94,34 @@ table.exp th, table.exp td { padding: 4px 4px; }
 <p>Resumen propio. Los artículos no se incluyen en el repositorio; se citan para quien quiera consultarlos.</p>
 <table>
 <tr><th>Artículo</th><th>Qué hacen</th><th>Qué se aprovecha</th></tr>
-<tr><td>Cheung &amp; Yang, <i>Proc. IMechE Part B</i> (2023), doi:10.1177/09544054231209782</td><td>Clasificación por transferencia (GoogLeNet, ResNet50) de 6 clases en 1 800 fotos de tela a 224 px. Repiten cada entrenamiento 5 veces y comparan con una prueba t.</td><td>(1) La resolución debe dejar el defecto más pequeño visible en varios píxeles, y la luz desigual fue su principal fuente de error: ambas cosas ya están en la propuesta 06. (2) <b>Repetir los entrenamientos con varias semillas</b>: nuestro bootstrap mide la variación por las toallas, pero no la del propio entrenamiento. Se está aplicando (sección 4).</td></tr>
+<tr><td>Cheung &amp; Yang, <i>Proc. IMechE Part B</i> (2023), doi:10.1177/09544054231209782</td><td>Clasificación por transferencia (GoogLeNet, ResNet50) de 6 clases en 1 800 fotos de tela a 224 px. Repiten cada entrenamiento 5 veces y comparan con una prueba t.</td><td>(1) La resolución debe dejar el defecto más pequeño visible en varios píxeles, y la luz desigual fue su principal fuente de error: ambas cosas ya están en la propuesta 06. (2) <b>Repetir los entrenamientos con varias semillas</b>: nuestro bootstrap mide la variación por las toallas, pero no la del propio entrenamiento. Se aplicó en la ronda 3 (sección 4).</td></tr>
 <tr><td>AC-YOLOv5, <i>Electronics</i> 12(13):2950 (2023)</td><td>Detector YOLOv5 con módulos ASPP y de atención por canal, sobre recortes de 400×400 que siempre contienen un defecto (3 tipos muy visibles).</td><td>Nada directo. Sus cifras (mAP 99.1 % contra 98.2 % del YOLOv5 base) no miden falsas alarmas en tela buena, y su problema es mucho más fácil que el nuestro.</td></tr>
 <tr><td>Senarathne &amp; Thennakoon, preprint (2024), doi:10.21203/rs.3.rs-5498346/v1</td><td>Clasificación de defectos de tela con fotos reducidas a 64×64 px en escala de grises; comparan VGG19, ResNet50 y una red pequeña.</td><td>Nada. La reducción a 64 px borraría nuestros defectos, y la aumentación aplicada antes de dividir los datos puede inflar sus cifras. Su calificación por puntos de falla no aplica: en el sector salud, cualquier defecto descarta la toalla.</td></tr>
 <tr><td>Chatbri, Jemmali &amp; Hannachi, artículo de divulgación (2019)</td><td>Casos de uso de IA en la industria textil de Túnez; menciona WiseEye como ejemplo de inspección automática.</td><td>Recomienda integrar la inspección con los datos de la empresa: el tablero ya guarda el historial y lo exporta a CSV.</td></tr>
 </table>
 
-<h2>4. Conclusión</h2>
-<div class="box"><b>Producción se queda como está: 2× EfficientNet-B0 (B0 base + 2.º B0, semilla 7).</b>Ninguna alternativa mejora a la vez el total y la cámara de producción sin subir las falsas alarmas. La mejora más probable ya no está en la arquitectura, sino en los datos: fotos de la estación de captura, con iluminación fija y con toallas OK y NO OK de la misma sesión. Cuando existan, conviene reentrenar y repetir esta comparación.</div>
-<p><b>Siguiente ronda (en curso):</b> se repiten los entrenamientos de B0 y de ResNet50 con dos semillas más (11 y 23). Esto sirve para dos cosas. Primero, para saber qué parte de las diferencias de la tabla se debe solo al azar del entrenamiento. Segundo, para probar ensambles de más modelos, que suelen reducir a la vez los defectos que se escapan y las falsas alarmas. Un cambio en producción solo se adopta si detecta más defectos sin apartar más toallas buenas.</p>
+<h2>4. Ronda 3: varias semillas y ensambles grandes</h2>
+<p>Siguiendo a Cheung &amp; Yang, se repitió la misma receta con dos semillas más (11 y 23) para B0 y para ResNet50, 15 épocas cada una. Sirve para dos cosas: medir cuánto cambia un modelo solo por el azar del entrenamiento y probar ensambles con más modelos.</p>
+<ul>
+  <li><b>La semilla pesa mucho.</b> Con la misma receta, el B0 solo da en la cámara de producción un AUC de 0.919 a 0.948, y el ResNet50 de 0.928 a 0.945. Una diferencia de ese tamaño entre dos modelos sueltos no prueba nada.</li>
+  <li><b>Más semillas del mismo B0 no ayudan.</b> Producción + semillas 11 y 23 (4 B0) queda igual que producción (ΔAUC +0.001).</li>
+  <li><b>Mezclar arquitecturas sí ayuda.</b> Los B0 y los ResNet50 se equivocan en toallas distintas. Con cada ResNet50 que se agrega, el AUC sube un poco. Producción + 3 ResNet50 llega a 0.940, pero desecha más toallas buenas en la cámara de producción (24 % contra 18 %).</li>
+  <li><b>Los 7 modelos juntos (4 B0 + 3 ResNet50) son el único candidato que cumple la regla.</b> AUC 0.951 contra 0.914 (ΔAUC +0.036, IC 95 % [+0.005, +0.069]); en la cámara de producción 0.970 contra 0.949 (Δ +0.022, IC [+0.001, +0.051]). Las falsas alarmas al 95 % de detección bajan en la cámara de producción (16 % contra 18 %), aunque suben un poco al contar todas las cámaras (24 % contra 20 %).</li>
+</ul>
+<div class="box warn"><b>Antes de adoptarlo faltan dos comprobaciones.</b>
+(1) <b>Prueba única en el conjunto de prueba.</b> Se compararon unas 30 alternativas en validación, y la mejor de 30 siempre sale algo favorecida por azar. El conjunto de prueba se usa una sola vez, con este candidato contra producción, y solo con el visto bueno del responsable.
+(2) <b>Tiempo de cómputo.</b> En la laptop de desarrollo, producción tarda 0.41 s por foto y los 7 modelos tardan 1.44 s, unas 3.5 veces más. Para la estación (unos 0.8 s por foto, documento 06) haría falta una GPU más potente o menos modelos.</div>
 
-<h2>5. Cómo regenerar este reporte</h2>
+<h2>5. Conclusión</h2>
+<div class="box"><b>Por ahora, producción se queda como está: 2× EfficientNet-B0 (B0 base + 2.º B0, semilla 7).</b>En las rondas 1 y 2 ninguna alternativa mejoró a la vez el total y la cámara de producción sin subir las falsas alarmas. En la ronda 3 apareció el primer candidato que cumple la regla en validación: el ensamble de 7 modelos. Se adopta solo si se confirma en el conjunto de prueba y si cabe en el tiempo de la estación. A más largo plazo, la mejora más probable está en los datos: fotos de la estación de captura, con iluminación fija y con toallas OK y NO OK de la misma sesión.</div>
+
+<h2>6. Cómo regenerar este reporte</h2>
 <pre># 1. evaluar un experimento nuevo en validación (GPU, entorno galia_v2)
 python scripts/09_experiment_val.py --name mi_exp --weights models/a.pt models/b.pt
 # 2. describirlo en docs/reportes/fuente/experimentos.json (nombre, ronda, tipo)
 # 3. tablas, figuras y PDF (no hace falta GPU ni modelos)
 make experimentos     # o: python scripts/build_experimentos.py  y luego  python scripts/build_reportes.py experimentos</pre>
-<p>Las tablas, las figuras y los veredictos se calculan solos. Los textos de las secciones 3 y 4 están en <code>docs/reportes/fuente/reporte_experimentos.html</code>; si cambian las conclusiones, se editan a mano.</p>
+<p>Las tablas, las figuras y los veredictos se calculan solos. Los textos de las secciones 3 a 5 están en <code>docs/reportes/fuente/reporte_experimentos.html</code>; si cambian las conclusiones, se editan a mano.</p>
 
 <footer>Datos: reports/experiments/*_val.csv (scores por toalla de validación) y runs/*/history.json. La tabla completa en CSV está en reports/experiments/comparacion_produccion.csv.</footer>
 </body></html>
