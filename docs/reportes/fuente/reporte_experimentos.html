@@ -108,12 +108,20 @@ table.exp th, table.exp td { padding: 4px 4px; }
   <li><b>Mezclar arquitecturas sí ayuda.</b> Los B0 y los ResNet50 se equivocan en toallas distintas. Con cada ResNet50 que se agrega, el AUC sube un poco. Producción + 3 ResNet50 llega a 0.940, pero desecha más toallas buenas en la cámara de producción (24 % contra 18 %).</li>
   <li><b>Los 7 modelos juntos (4 B0 + 3 ResNet50) son el único candidato que cumple la regla.</b> AUC 0.951 contra 0.914 (ΔAUC +0.036, IC 95 % [+0.005, +0.069]); en la cámara de producción 0.970 contra 0.949 (Δ +0.022, IC [+0.001, +0.051]). Las falsas alarmas al 95 % de detección bajan en la cámara de producción (16 % contra 18 %), aunque suben un poco al contar todas las cámaras (24 % contra 20 %).</li>
 </ul>
-<div class="box warn"><b>Antes de adoptarlo faltan dos comprobaciones.</b>
-(1) <b>Prueba única en el conjunto de prueba.</b> Se compararon unas 30 alternativas en validación, y la mejor de 30 siempre sale algo favorecida por azar. El conjunto de prueba se usa una sola vez, con este candidato contra producción, y solo con el visto bueno del responsable.
-(2) <b>Tiempo de cómputo.</b> En la laptop de desarrollo, producción tarda 0.41 s por foto y los 7 modelos tardan 1.44 s, unas 3.5 veces más. Para la estación (unos 0.8 s por foto, documento 06) haría falta una GPU más potente o menos modelos.</div>
+<h3>4.1 Prueba única en el conjunto de prueba</h3>
+<p>Con autorización del responsable, el candidato se comparó una sola vez contra producción en las 231 toallas de prueba (74 NO OK), que no se habían usado en ninguna decisión. Los umbrales se fijaron en validación, igual que en operación. Script: <code>scripts/11_prueba_test_unica.py</code>; resultados en <code>reports/experiments/prueba_test/</code>.</p>
+<table>
+<tr><th>Prueba (231 toallas)</th><th class="n">Producción (2 modelos)</th><th class="n">7 modelos</th></tr>
+<tr><td>AUC, todas las cámaras</td><td class="n">0.931</td><td class="n">0.957 <span class="ci">(Δ +0.026, IC [−0.001, +0.058])</span></td></tr>
+<tr><td>AUC, cámara de producción</td><td class="n">0.941</td><td class="n">0.962 <span class="ci">(Δ +0.020, IC [−0.022, +0.068])</span></td></tr>
+<tr><td>Cámara de producción con el umbral de validación: defectuosas detectadas (de 40)</td><td class="n">35 (87.5 %)</td><td class="n">35 (87.5 %)</td></tr>
+<tr><td>Cámara de producción con el umbral de validación: toallas buenas desechadas (de 37)</td><td class="n">6 (16 %)</td><td class="n">4 (11 %)</td></tr>
+<tr><td>Tiempo por foto (laptop de desarrollo)</td><td class="n">0.41 s</td><td class="n">1.44 s</td></tr>
+</table>
+<p>La prueba confirma la dirección de validación: el ensamble ordena mejor las toallas y, con el mismo nivel de detección, desecha menos toallas buenas. Pero la ganancia es pequeña (2 toallas de 37 en la cámara de producción) y su intervalo toca el cero.</p>
 
 <h2>5. Conclusión</h2>
-<div class="box"><b>Por ahora, producción se queda como está: 2× EfficientNet-B0 (B0 base + 2.º B0, semilla 7).</b>En las rondas 1 y 2 ninguna alternativa mejoró a la vez el total y la cámara de producción sin subir las falsas alarmas. En la ronda 3 apareció el primer candidato que cumple la regla en validación: el ensamble de 7 modelos. Se adopta solo si se confirma en el conjunto de prueba y si cabe en el tiempo de la estación. A más largo plazo, la mejora más probable está en los datos: fotos de la estación de captura, con iluminación fija y con toallas OK y NO OK de la misma sesión.</div>
+<div class="box"><b>Producción se queda como está: 2× EfficientNet-B0 (B0 base + 2.º B0, semilla 7).</b>El ensamble de 7 modelos fue el primer candidato que mejoró en validación y en la prueba única. Aun así, la mejora es pequeña y tarda 3.5 veces más por foto (1.44 s contra 0.41 s en la laptop de desarrollo), lo que no cabe en el ritmo de la estación sin una GPU más potente. Por velocidad, el responsable decidió conservar el modelo original. Si la estación llega a tener una GPU de sobra, el ensamble queda documentado y listo para retomarse. A más largo plazo, la mejora más probable está en los datos: fotos de la estación de captura, con iluminación fija y con toallas OK y NO OK de la misma sesión.</div>
 
 <h2>6. Cómo regenerar este reporte</h2>
 <pre># 1. evaluar un experimento nuevo en validación (GPU, entorno galia_v2)
